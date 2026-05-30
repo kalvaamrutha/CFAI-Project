@@ -1,0 +1,503 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Admin Dashboard - Intelligent Exam Proctoring</title>
+  <link rel="stylesheet" href="/static/css/style.css">
+</head>
+
+<body>
+  <div class="bg-animated"></div>
+  <button class="menu-toggle" onclick="document.querySelector('.sidebar').classList.toggle('open')">☰</button>
+
+  <div class="dashboard">
+    <aside class="sidebar">
+      <div class="sidebar-logo">🛡️ ProctorLogic</div>
+      <div class="sidebar-subtitle">Admin Control Panel</div>
+      <div class="nav-section">
+        <div class="nav-section-title">Dashboard</div>
+        <a class="nav-link active" onclick="showSec('overview',this)"><span class="icon">📊</span>Overview</a>
+        <a class="nav-link" onclick="showSec('users',this)"><span class="icon">👥</span>All Users</a>
+        <a class="nav-link" onclick="showSec('activity',this)"><span class="icon">🔍</span>Suspicious Activity</a>
+        <a class="nav-link" onclick="showSec('reports',this)"><span class="icon">📋</span>Exam Reports</a>
+        <a class="nav-link" onclick="showSec('manage',this)"><span class="icon">⚙️</span>Manage Exams</a>
+        <a class="nav-link" onclick="showSec('ai',this)"><span class="icon">🧠</span>AI Security (CO2)</a>
+        <a class="nav-link" onclick="showSec('announce',this)"><span class="icon">📢</span>Announcements</a>
+      </div>
+      <div class="nav-section">
+        <div class="nav-section-title">Account</div>
+        <a class="nav-link" href="/pages/profile.html"><span class="icon">👤</span>Profile</a>
+        <a class="nav-link" onclick="Auth.logout()"><span class="icon">🚪</span>Logout</a>
+      </div>
+      <div class="sidebar-footer">
+        <div style="display:flex;align-items:center;gap:10px">
+          <div class="user-badge" style="padding:6px 10px;border:none;background:none">
+            <div class="avatar" id="sAvatar">A</div>
+            <div>
+              <div class="name" id="sName">Admin</div>
+              <div style="font-size:0.7rem;color:var(--text-muted)">Administrator</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </aside>
+
+    <main class="main-content">
+      <div class="topbar">
+        <h2 id="pTitle">Admin Overview</h2>
+        <div class="topbar-right">
+          <div class="user-badge">
+            <div class="avatar" id="tAvatar">A</div>
+            <div class="name" id="tName">Admin</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Overview -->
+      <section id="sec-overview">
+        <div class="stats-grid" id="statsCards">
+          <div class="stat-card">
+            <div class="stat-icon purple">👥</div>
+            <div class="stat-value" id="stTotal">0</div>
+            <div class="stat-label">Total Users</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-icon green">📝</div>
+            <div class="stat-value" id="stExams">0</div>
+            <div class="stat-label">Active Exams</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-icon red">🚩</div>
+            <div class="stat-value" id="stFlagged">0</div>
+            <div class="stat-label">Flagged Students</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-icon yellow">⚠️</div>
+            <div class="stat-value" id="stAlerts">0</div>
+            <div class="stat-label">Alerts Today</div>
+          </div>
+        </div>
+
+        <div class="content-grid">
+          <div class="panel">
+            <div class="panel-header">
+              <h3>Recent Activity</h3><span class="badge badge-live">Live</span>
+            </div>
+            <div class="timeline" id="recentTimeline">
+              <p style="color:var(--text-muted)">Loading...</p>
+            </div>
+          </div>
+          <div class="panel">
+            <div class="panel-header">
+              <h3>Flagged Students</h3>
+            </div>
+            <div id="flaggedList">
+              <p style="color:var(--text-muted)">Loading...</p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Users -->
+      <section id="sec-users" style="display:none">
+        <div class="panel">
+          <div class="panel-header">
+            <h3>All Registered Users</h3>
+          </div>
+          <div style="overflow-x:auto">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>Name</th>
+                  <th>Username</th>
+                  <th>Email</th>
+                  <th>Role</th>
+                  <th>Suspicion</th>
+                  <th>Status</th>
+                  <th>Action</th>
+                </tr>
+              </thead>
+              <tbody id="usersTable"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- Suspicious Activity -->
+      <section id="sec-activity" style="display:none">
+        <div class="panel">
+          <div class="panel-header">
+            <h3>🔍 Suspicious Activity Logs</h3>
+          </div>
+          <div id="activityLogs">
+            <p style="color:var(--text-muted)">Loading...</p>
+          </div>
+        </div>
+      </section>
+
+      <!-- Reports -->
+      <section id="sec-reports" style="display:none">
+        <div class="panel">
+          <div class="panel-header">
+            <h3>📋 Exam Reports</h3>
+          </div>
+          <div style="overflow-x:auto">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>Student</th>
+                  <th>Exam</th>
+                  <th>Score</th>
+                  <th>Suspicion</th>
+                  <th>Date</th>
+                  <th>Traces</th>
+                </tr>
+              </thead>
+              <tbody id="reportsTable"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- Manage Exams -->
+      <section id="sec-manage" style="display:none">
+        <div class="panel">
+          <div class="panel-header">
+            <h3>⚙️ Manage Exams</h3>
+            <button class="btn btn-primary btn-sm" onclick="openExamModal()">+ Create Exam</button>
+          </div>
+          <div style="overflow-x:auto">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>Title</th>
+                  <th>Subject</th>
+                  <th>Duration (s)</th>
+                  <th>Questions</th>
+                  <th>Status</th>
+                  <th>Actions</th>
+                </tr>
+              </thead>
+              <tbody id="examsTable"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- Manage Exam Modal -->
+      <div class="exam-modal" id="manageExamModal">
+        <div class="exam-topbar">
+          <h3 id="manageExamTitle">Create Exam</h3>
+          <button class="btn btn-danger btn-sm" onclick="closeExamModal()">Close</button>
+        </div>
+        <div class="exam-body" style="background:var(--bg-card)">
+          <form id="examForm">
+            <input type="hidden" id="exId">
+            <div class="content-grid">
+              <div class="form-group">
+                <label>Title</label>
+                <input type="text" id="exTitle" required>
+              </div>
+              <div class="form-group">
+                <label>Subject</label>
+                <input type="text" id="exSubject" required>
+              </div>
+              <div class="form-group">
+                <label>Duration (seconds)</label>
+                <input type="number" id="exDuration" value="3600" required>
+              </div>
+              <div class="form-group">
+                <label>Status</label>
+                <select id="exStatus">
+                  <option value="active">Active</option>
+                  <option value="inactive">Inactive</option>
+                </select>
+              </div>
+            </div>
+            <div class="panel-header" style="margin-top:20px;border-bottom:none">
+              <h3>Questions</h3>
+              <button type="button" class="btn btn-success btn-sm" onclick="addQuestion()">+ Add Question</button>
+            </div>
+            <div id="questionsContainer"></div>
+            <div style="margin-top:30px">
+              <button type="submit" class="btn btn-primary" style="width:100%">Save Exam</button>
+            </div>
+          </form>
+        </div>
+      </div>
+
+      <!-- AI Vulnerability -->
+      <section id="sec-ai" style="display:none">
+        <div class="panel">
+          <div class="panel-header">
+            <h3>🧠 State-Space Vulnerability Search</h3>
+            <button class="btn btn-primary btn-sm" onclick="runAISearch()">Run Heuristic Analysis</button>
+          </div>
+          <p style="color:var(--text-muted);font-size:0.9rem;margin-bottom:20px;line-height:1.6">
+            This module models the exam session as an AI State-Space problem. It uses A* Search (with an admissible heuristic) and Breadth-First Search (BFS) to find the shortest path a student could take to breach the critical suspicion threshold (Cost optimization).
+          </p>
+          <div id="aiOutput" style="background:var(--bg-card);padding:20px;border-radius:var(--radius-sm);border:1px solid var(--border-glass);font-family:monospace;white-space:pre-wrap;color:#10b981;">Ready to analyze...</div>
+        </div>
+      </section>
+
+      <!-- Announcements -->
+      <section id="sec-announce" style="display:none">
+        <div class="panel">
+          <div class="panel-header">
+            <h3>📢 Send Announcement</h3>
+          </div>
+          <div class="form-group"><label>Message</label><textarea id="annMsg"
+              style="width:100%;padding:13px 16px;border-radius:var(--radius-sm);background:rgba(255,255,255,0.05);border:1px solid var(--border-glass);color:var(--text-primary);font-family:inherit;font-size:0.92rem;min-height:100px;outline:none;resize:vertical"
+              placeholder="Write your announcement..."></textarea></div>
+          <button class="btn btn-primary" style="width:auto" onclick="sendAnnouncement()">Send to All Users</button>
+        </div>
+        <div class="panel" style="margin-top:24px">
+          <div class="panel-header">
+            <h3>Previous Announcements</h3>
+          </div>
+          <div id="prevAnnouncements">
+            <p style="color:var(--text-muted)">Loading...</p>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <script src="/static/js/auth.js"></script>
+  <script>
+    const user = Auth.getUser();
+    if (!user) window.location.href = "/pages/login.html";
+    if (user && user.role !== 'admin') window.location.href = "/pages/dashboard.html";
+
+    const ini = (user.fullname || 'A').split(' ').map(w => w[0]).join('').toUpperCase();
+    document.getElementById('sAvatar').textContent = ini;
+    document.getElementById('tAvatar').textContent = ini;
+    document.getElementById('sName').textContent = user.fullname || '';
+    document.getElementById('tName').textContent = user.fullname || '';
+
+    function showSec(name, el) {
+      document.querySelectorAll('[id^="sec-"]').forEach(s => s.style.display = 'none');
+      document.getElementById('sec-' + name).style.display = 'block';
+      document.querySelectorAll('.nav-link').forEach(l => l.classList.remove('active'));
+      el.classList.add('active');
+      const t = { overview: 'Admin Overview', users: 'All Users', activity: 'Suspicious Activity', reports: 'Exam Reports', announce: 'Announcements', manage: 'Manage Exams', ai: 'AI Security Analysis' };
+      document.getElementById('pTitle').textContent = t[name] || 'Admin';
+    }
+
+    async function loadStats() {
+      try {
+        const r = await fetch("/api/stats", { headers: { 'X-Session-ID': Auth.getSession() } }); const d = await r.json();
+        document.getElementById('stTotal').textContent = d.totalUsers;
+        document.getElementById('stExams').textContent = d.activeExams;
+        document.getElementById('stFlagged').textContent = d.flaggedStudents;
+        document.getElementById('stAlerts').textContent = d.alertsToday;
+      } catch { }
+    }
+
+    async function loadUsers() {
+      try {
+        const r = await fetch("/api/users", { headers: { 'X-Session-ID': Auth.getSession() } }); const users = await r.json();
+        document.getElementById("usersTable").innerHTML = users.map(u => {
+          const flagged = u.suspicionScore > 30;
+          return `<tr>
+            <td>${escapeHTML(String(u.fullname))}</td><td>${escapeHTML(String(u.username))}</td><td>${escapeHTML(String(u.email))}</td>
+            <td><span style="text-transform:capitalize">${escapeHTML(String(u.role))}</span></td>
+            <td>${u.suspicionScore || 0}</td>
+            <td><span class="status-dot ${flagged ? 'flagged' : 'active'}"></span>${flagged ? 'Flagged' : 'Active'}</td>
+            <td><button class="btn btn-danger btn-sm" onclick="deleteUser('${u.id}')">Delete</button></td>
+          </tr>`;
+        }).join('');
+
+        // Flagged list
+        const flagged = users.filter(u => u.suspicionScore > 30);
+        document.getElementById('flaggedList').innerHTML = flagged.length ?
+          flagged.map(u => `<div class="exam-card"><div class="exam-info"><h4>${escapeHTML(String(u.fullname))}</h4><p>@${escapeHTML(String(u.username))} • Score: ${u.suspicionScore}</p></div><span class="badge badge-live">Flagged</span></div>`).join('') :
+          '<p style="color:var(--text-muted)">No flagged students</p>';
+      } catch { }
+    }
+
+    async function loadLogs() {
+      try {
+        const r = await fetch("/api/logs", { headers: { 'X-Session-ID': Auth.getSession() } }); const logs = await r.json();
+        const suspicious = logs.filter(l => l.type !== 'announcement' && l.scoreDelta > 0);
+        document.getElementById('activityLogs').innerHTML = suspicious.length ?
+          suspicious.slice(-30).reverse().map(l => `<div class="trace-card"><div class="trace-header"><span class="trace-event">${escapeHTML(String(l.event))}</span><span class="trace-score ${l.scoreDelta >= 10 ? 'high' : l.scoreDelta >= 5 ? 'medium' : 'low'}">+${l.scoreDelta}</span></div><div class="trace-reason">${escapeHTML(String(l.reason))}</div><div style="font-size:0.72rem;color:var(--text-muted);margin-top:6px">User: ${escapeHTML(String(l.username))} • ${new Date(l.timestamp).toLocaleString()}</div></div>`).join('') :
+          '<p style="color:var(--text-muted)">No suspicious activity recorded</p>';
+
+        // Recent timeline
+        document.getElementById('recentTimeline').innerHTML = logs.slice(-10).reverse().map(l => {
+          const lvl = l.scoreDelta >= 10 ? 'danger' : l.scoreDelta >= 5 ? 'warning' : l.type === 'announcement' ? 'info' : 'success';
+          return `<div class="timeline-item"><div class="timeline-dot ${lvl}"></div><div class="timeline-content"><div class="event">${escapeHTML(String(l.event))} — ${escapeHTML(String(l.username))}</div><div class="time">${new Date(l.timestamp).toLocaleString()}</div></div></div>`;
+        }).join('') || '<p style="color:var(--text-muted)">No recent activity</p>';
+
+        // Announcements
+        const anns = logs.filter(l => l.type === 'announcement');
+        document.getElementById('prevAnnouncements').innerHTML = anns.length ?
+          anns.reverse().map(a => `<div style="padding:12px 0;border-bottom:1px solid var(--border-glass)"><p style="font-size:0.9rem">${escapeHTML(String(a.reason))}</p><span style="font-size:0.72rem;color:var(--text-muted)">${new Date(a.timestamp).toLocaleString()}</span></div>`).join('') :
+          '<p style="color:var(--text-muted)">No announcements sent</p>';
+      } catch { }
+    }
+
+    async function loadReports() {
+      try {
+        const r = await fetch("/api/reports", { headers: { 'X-Session-ID': Auth.getSession() } }); const reps = await r.json();
+        document.getElementById('reportsTable').innerHTML = reps.length ?
+          reps.reverse().map(r => `<tr><td>${escapeHTML(String(r.username))}</td><td>${escapeHTML(String(r.examId))}</td><td>${r.score}%</td><td>${r.suspicionScore}</td><td>${new Date(r.submittedAt).toLocaleDateString()}</td><td>${(r.traces || []).length} events</td></tr>`).join('') :
+          '<tr><td colspan="6" style="color:var(--text-muted)">No reports yet</td></tr>';
+      } catch { }
+    }
+
+    async function deleteUser(id) {
+      if (!confirm('Delete this user?')) return;
+      await fetch("/api/delete-user", { method: 'POST', headers: { 'Content-Type': "application/json", 'X-Session-ID': Auth.getSession() }, body: JSON.stringify({ userId: id }) });
+      showToast('User deleted', 'success');
+      loadUsers(); loadStats();
+    }
+
+    async function sendAnnouncement() {
+      const msg = document.getElementById('annMsg').value.trim();
+      if (!msg) return showToast('Please enter a message', 'warning');
+      await fetch("/api/announcement", { method: 'POST', headers: { 'Content-Type': "application/json", 'X-Session-ID': Auth.getSession() }, body: JSON.stringify({ message: msg }) });
+      document.getElementById('annMsg').value = '';
+      showToast('Announcement sent!', 'success');
+      loadLogs();
+    }
+
+    async function runAISearch() {
+      const out = document.getElementById('aiOutput');
+      out.textContent = "Running state-space search algorithms (A* and BFS)...";
+      try {
+        const res = await fetch('/api/run-ai-search', { headers: { 'X-Session-ID': Auth.getSession() }});
+        const data = await res.json();
+        out.textContent = JSON.stringify(data, null, 2);
+      } catch(err) {
+        out.textContent = "Error running analysis.";
+      }
+    }
+
+    // Exam Management Logic
+    let allExams = [];
+    async function loadManageExams() {
+      try {
+        const r = await fetch("/api/exams", { headers: { 'X-Session-ID': Auth.getSession() } }); allExams = await r.json();
+        document.getElementById('examsTable').innerHTML = allExams.map(e => `<tr>
+          <td>${escapeHTML(String(e.title))}</td><td>${escapeHTML(String(e.subject))}</td><td>${e.duration}</td>
+          <td>${e.totalQuestions}</td><td><span class="status-dot ${e.status === 'active' ? 'active' : 'flagged'}"></span>${e.status}</td>
+          <td>
+            <button class="btn btn-info btn-sm" style="background:var(--info);color:#fff" onclick="editExam('${e.id}')">Edit</button>
+            <button class="btn btn-danger btn-sm" onclick="deleteExam('${e.id}')">Delete</button>
+          </td>
+        </tr>`).join('');
+      } catch { }
+    }
+
+    function openExamModal() {
+      document.getElementById('manageExamTitle').textContent = 'Create Exam';
+      document.getElementById('examForm').reset();
+      document.getElementById('exId').value = '';
+      document.getElementById('questionsContainer').innerHTML = '';
+      addQuestion(); // Add one empty question by default
+      document.getElementById('manageExamModal').classList.add('active');
+    }
+
+    function closeExamModal() { document.getElementById('manageExamModal').classList.remove('active'); }
+
+    function editExam(id) {
+      const exam = allExams.find(e => e.id === id);
+      if (!exam) return;
+      document.getElementById('manageExamTitle').textContent = 'Edit Exam';
+      document.getElementById('exId').value = exam.id;
+      document.getElementById('exTitle').value = exam.title;
+      document.getElementById('exSubject').value = exam.subject;
+      document.getElementById('exDuration').value = exam.duration;
+      document.getElementById('exStatus').value = exam.status;
+
+      const qc = document.getElementById('questionsContainer');
+      qc.innerHTML = '';
+      if (exam.questions && exam.questions.length) {
+        exam.questions.forEach((q, i) => addQuestion(q, i));
+      } else {
+        addQuestion();
+      }
+      document.getElementById('manageExamModal').classList.add('active');
+    }
+
+    async function deleteExam(id) {
+      if (!confirm('Are you sure you want to delete this exam?')) return;
+      try {
+        const res = await fetch("/api/manage-exam", { method: 'POST', headers: { 'Content-Type': 'application/json', 'X-Session-ID': Auth.getSession() }, body: JSON.stringify({ action: 'delete', id }) });
+        if (!res.ok) throw new Error('Failed to delete');
+        showToast('Exam deleted', 'success');
+        loadManageExams(); loadStats();
+      } catch (err) {
+        showToast('Error deleting exam', 'danger');
+      }
+    }
+
+    let qCounter = 0;
+    function addQuestion(qData = null, index = null) {
+      qCounter++;
+      const qc = document.getElementById('questionsContainer');
+      const div = document.createElement('div');
+      div.className = 'question-card q-edit-card';
+      div.style.padding = '20px';
+
+      const qText = qData ? escapeHTML(String(qData.text)) : '';
+      const opts = qData && qData.options ? qData.options : ['', '', '', ''];
+      const ans = qData && qData.answer !== undefined ? qData.answer : 0;
+
+      div.innerHTML = `
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:15px">
+          <h4>Question</h4>
+          <button type="button" class="btn btn-danger btn-sm" onclick="this.parentElement.parentElement.remove()">Remove</button>
+        </div>
+        <div class="form-group"><input type="text" class="q-text" placeholder="Question Text" value="${qText}" required></div>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:15px">
+          ${opts.map((o, i) => `
+            <div style="display:flex;align-items:center;gap:10px">
+              <input type="radio" name="q_ans_${qCounter}" value="${i}" ${ans == i ? 'checked' : ''} style="width:20px;height:20px">
+              <input type="text" class="q-opt" placeholder="Option ${i + 1}" value="${escapeHTML(String(o))}" required style="flex:1;padding:8px;border-radius:4px;border:2px solid #000;background:var(--bg-card);color:#fff">
+            </div>
+          `).join('')}
+        </div>
+      `;
+      qc.appendChild(div);
+    }
+
+    document.getElementById('examForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const id = document.getElementById('exId').value;
+      const data = {
+        action: id ? 'edit' : 'create',
+        id: id || undefined,
+        title: document.getElementById('exTitle').value,
+        subject: document.getElementById('exSubject').value,
+        duration: parseInt(document.getElementById('exDuration').value),
+        status: document.getElementById('exStatus').value,
+        questions: []
+      };
+
+      const qCards = document.querySelectorAll('.q-edit-card');
+      qCards.forEach((c, idx) => {
+        const text = c.querySelector('.q-text').value;
+        const opts = Array.from(c.querySelectorAll('.q-opt')).map(inp => inp.value);
+        const ansRadio = c.querySelector('input[type="radio"]:checked');
+        const ans = ansRadio ? parseInt(ansRadio.value) : 0;
+        data.questions.push({ id: idx + 1, text, options: opts, answer: ans });
+      });
+
+      const res = await fetch('/api/manage-exam', { method: 'POST', headers: { 'Content-Type': 'application/json', 'X-Session-ID': Auth.getSession() }, body: JSON.stringify(data) });
+      if (!res.ok) { showToast('Error saving exam', 'danger'); return; }
+      showToast('Exam saved successfully!', 'success');
+      closeExamModal();
+      loadManageExams(); loadStats();
+    });
+
+    loadStats(); loadUsers(); loadLogs(); loadReports(); loadManageExams();
+    setInterval(() => { loadStats(); loadLogs(); }, 15000);
+  </script>
+</body>
+
+</html>

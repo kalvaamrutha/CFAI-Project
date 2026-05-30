@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Profile - Intelligent Exam Proctoring</title>
+  <link rel="stylesheet" href="/static/css/style.css">
+</head>
+<body>
+  <div class="bg-animated"></div>
+  <div class="auth-container" style="align-items:flex-start;padding-top:60px">
+    <div style="width:100%;max-width:700px">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:24px">
+        <h2 style="font-size:1.5rem;font-weight:700">Profile Settings</h2>
+        <a id="backLink" href="/dashboard" class="btn btn-ghost btn-sm">← Back to Dashboard</a>
+      </div>
+
+      <div class="profile-grid">
+        <div class="panel profile-avatar-card">
+          <div class="profile-avatar" id="avatarLetter">U</div>
+          <h3 id="profileName" style="margin-bottom:4px">User</h3>
+          <p style="color:var(--text-muted);font-size:0.85rem" id="profileRole">Student</p>
+          <div style="margin-top:16px;padding-top:16px;border-top:1px solid var(--border-glass)">
+            <p style="font-size:0.82rem;color:var(--text-secondary)">Suspicion Score</p>
+            <p style="font-size:1.5rem;font-weight:800" id="profileScore">0</p>
+          </div>
+          <div style="margin-top:12px">
+            <p style="font-size:0.82rem;color:var(--text-secondary)">Exams Taken</p>
+            <p style="font-size:1.5rem;font-weight:800" id="profileExams">0</p>
+          </div>
+        </div>
+
+        <div class="panel">
+          <h3 style="margin-bottom:20px">Edit Profile</h3>
+          <div id="profileMsg" class="success-msg"></div>
+          <div class="form-group">
+            <label>Full Name</label>
+            <input type="text" id="editName">
+          </div>
+          <div class="form-group">
+            <label>Email</label>
+            <input type="email" id="editEmail">
+          </div>
+          <div class="form-group">
+            <label>Username</label>
+            <input type="text" id="editUsername" disabled style="opacity:0.6">
+          </div>
+          <div class="form-group">
+            <label>New Password (leave blank to keep current)</label>
+            <input type="password" id="editPassword" placeholder="Enter new password">
+          </div>
+          <button class="btn btn-primary" style="width:auto" onclick="saveProfile()">Save Changes</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script src="/static/js/auth.js"></script>
+  <script>
+    const user = Auth.getUser();
+    if (!user) window.location.href = '/login';
+
+    document.getElementById('backLink').href = user.role === 'admin' ? '/admin-dashboard' : '/dashboard';
+    const ini = (user.fullname||'U').split(' ').map(w=>w[0]).join('').toUpperCase();
+    document.getElementById('avatarLetter').textContent = ini;
+    document.getElementById('profileName').textContent = user.fullname || '';
+    document.getElementById('profileRole').textContent = user.role === 'admin' ? 'Administrator' : 'Student';
+    document.getElementById('profileScore').textContent = user.suspicionScore || 0;
+    document.getElementById('profileExams').textContent = user.examsTaken || 0;
+    document.getElementById('editName').value = user.fullname;
+    document.getElementById('editEmail').value = user.email;
+    document.getElementById('editUsername').value = user.username;
+
+    async function saveProfile() {
+      const data = {
+        username: user.username,
+        fullname: document.getElementById('editName').value.trim(),
+        email: document.getElementById('editEmail').value.trim(),
+        newPassword: document.getElementById('editPassword').value
+      };
+      try {
+        const res = await fetch('/api/update-profile', {
+          method: 'POST',
+          headers: { 
+            'Content-Type': 'application/json',
+            'X-Session-ID': Auth.getSession()
+          },
+          body: JSON.stringify(data)
+        });
+        const result = await res.json();
+        if (result.success) {
+          user.fullname = data.fullname;
+          user.email = data.email;
+          localStorage.setItem('proctor_user', JSON.stringify(user));
+          const msg = document.getElementById('profileMsg');
+          msg.textContent = 'Profile updated successfully!';
+          msg.classList.add('show');
+          document.getElementById('profileName').textContent = data.fullname;
+          const newIni = data.fullname.split(' ').map(w=>w[0]).join('').toUpperCase();
+          document.getElementById('avatarLetter').textContent = newIni;
+          setTimeout(() => msg.classList.remove('show'), 3000);
+        }
+      } catch {
+        showToast('Failed to update profile', 'danger');
+      }
+    }
+  </script>
+</body>
+</html>

@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Login - Intelligent Exam Proctoring</title>
+  <link rel="stylesheet" href="/static/css/style.css">
+</head>
+
+<body>
+  <div class="bg-animated"></div>
+  <div class="auth-container">
+    <div class="auth-card">
+      <div class="logo">
+        <h1>🛡️ ProctorLogic</h1>
+        <p>Sign in to your account</p>
+      </div>
+
+      <div id="errorMsg" class="error-msg"></div>
+
+      <form id="loginForm">
+        <div class="form-group">
+          <label>Username or Email</label>
+          <input type="text" id="identifier" placeholder="Enter username or email" required>
+        </div>
+        <div class="form-group">
+          <label>Password</label>
+          <input type="password" id="password" placeholder="Enter password" required>
+          <button type="button" class="toggle-password" onclick="togglePw()">Show</button>
+        </div>
+        <div style="display:flex;align-items:center;gap:8px;margin-bottom:20px">
+          <input type="checkbox" id="remember" style="accent-color:var(--accent)">
+          <label for="remember" style="font-size:0.85rem;color:var(--text-secondary);margin:0">Remember me</label>
+        </div>
+        <button type="submit" class="btn btn-primary" id="loginBtn">Sign In</button>
+      </form>
+
+      <div class="auth-footer">
+        Don't have an account? <a href="/pages/register.html">Create Account</a>
+      </div>
+    </div>
+  </div>
+
+  <script src="/static/js/auth.js"></script>
+  <script>
+    function togglePw() {
+      const inp = document.getElementById('password');
+      const btn = inp.nextElementSibling;
+      if (inp.type === 'password') { inp.type = 'text'; btn.textContent = 'Hide'; }
+      else { inp.type = 'password'; btn.textContent = 'Show'; }
+    }
+
+    // Auto-fill from remembered session
+    const saved = localStorage.getItem('proctor_remember');
+    if (saved) document.getElementById('identifier').value = saved;
+
+    document.getElementById('loginForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const errEl = document.getElementById('errorMsg');
+      errEl.classList.remove('show');
+      const identifier = document.getElementById('identifier').value.trim();
+      const password = document.getElementById('password').value;
+      const remember = document.getElementById('remember').checked;
+
+      if (!identifier || !password) { errEl.textContent = 'All fields are required'; errEl.classList.add('show'); return; }
+
+      const btn = document.getElementById('loginBtn');
+      btn.textContent = 'Signing in...'; btn.disabled = true;
+
+      try {
+        const res = await fetch('/api/login', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ identifier, password })
+        });
+        const result = await res.json();
+        if (result.error) { errEl.textContent = result.error; errEl.classList.add('show'); btn.textContent = 'Sign In'; btn.disabled = false; return; }
+
+        Auth.save(result.session, result.user);
+        if (remember) localStorage.setItem('proctor_remember', identifier);
+        else localStorage.removeItem('proctor_remember');
+
+        window.location.href = result.user.role === 'admin' ? '/admin-dashboard' : '/dashboard';
+      } catch {
+        errEl.textContent = 'Server error. Please try again.'; errEl.classList.add('show');
+        btn.textContent = 'Sign In'; btn.disabled = false;
+      }
+    });
+  </script>
+</body>
+
+</html>

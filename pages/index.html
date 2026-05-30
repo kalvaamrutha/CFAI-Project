@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description"
+    content="Intelligent Exam Proctoring Logic - Smart online exam monitoring with AI-powered suspicious activity detection">
+  <title>Intelligent Exam Proctoring Logic</title>
+  <link rel="stylesheet" href="/static/css/style.css">
+</head>
+
+<body>
+  <div class="bg-animated"></div>
+
+  <div class="landing">
+    <div class="landing-badge">Next-Gen Exam Security</div>
+    <h1>Intelligent Exam<br>Proctoring Logic</h1>
+    <p>A smart, enterprise-grade online exam monitoring platform that detects suspicious activities using rule-based
+      logic, advanced reasoning traces, and explainable AI alerts.</p>
+    <div class="landing-actions">
+      <a href="/pages/register.html" class="btn btn-primary">Get Started</a>
+      <a href="/pages/login.html" class="btn btn-ghost">Login</a>
+    </div>
+
+    <div class="features-grid">
+      <div class="feature-card">
+        <div class="icon">🛡️</div>
+        <h3>Behavior Monitoring</h3>
+        <p>Real-time detection of tab switching, fullscreen exits, inactivity, rapid clicking, and suspicious keyboard
+          activity.</p>
+      </div>
+      <div class="feature-card">
+        <div class="icon">🧠</div>
+        <h3>Reasoning Traces</h3>
+        <p>Explainable AI reasoning system that shows why each suspicion score was assigned with detailed
+          justifications.</p>
+      </div>
+      <div class="feature-card">
+        <div class="icon">📊</div>
+        <h3>Admin Dashboard</h3>
+        <p>Enterprise-grade admin panel with real-time monitoring, user management, and comprehensive activity reports.
+        </p>
+      </div>
+      <div class="feature-card">
+        <div class="icon">🔒</div>
+        <h3>Secure Authentication</h3>
+        <p>Role-based access control with password hashing, session management, and secure exam environments.</p>
+      </div>
+      <div class="feature-card">
+        <div class="icon">⚡</div>
+        <h3>Real-time Alerts</h3>
+        <p>Instant notifications for suspicious activities with configurable thresholds and automated flagging.</p>
+      </div>
+      <div class="feature-card">
+        <div class="icon">📋</div>
+        <h3>Detailed Reports</h3>
+        <p>Comprehensive exam reports with activity timelines, suspicion breakdowns, and exportable analytics.</p>
+      </div>
+    </div>
+  </div>
+
+  <script src="/static/js/auth.js"></script>
+  <script>
+    (async () => {
+      const user = await Auth.check();
+      if (user) window.location.href = user.role === 'admin' ? '/admin-dashboard' : '/dashboard';
+    })();
+  </script>
+</body>
+
+</html>

@@ -1,0 +1,145 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Register - Intelligent Exam Proctoring</title>
+  <link rel="stylesheet" href="/static/css/style.css">
+</head>
+
+<body>
+  <div class="bg-animated"></div>
+  <div class="auth-container">
+    <div class="auth-card">
+      <div class="logo">
+        <h1>🛡️ ProctorLogic</h1>
+        <p>Create your account</p>
+      </div>
+
+      <div id="errorMsg" class="error-msg"></div>
+      <div id="successMsg" class="success-msg"></div>
+
+      <form id="registerForm">
+        <div class="form-group">
+          <label>Full Name</label>
+          <input type="text" id="fullname" placeholder="John Doe" required>
+        </div>
+        <div class="form-group">
+          <label>Email Address</label>
+          <input type="email" id="email" placeholder="john@example.com" required>
+        </div>
+        <div class="form-group">
+          <label>Username</label>
+          <input type="text" id="username" placeholder="johndoe" required>
+        </div>
+        <div class="form-group">
+          <label>Password</label>
+          <input type="password" id="password" placeholder="Min 6 characters" required>
+          <button type="button" class="toggle-password" onclick="togglePw('password')">Show</button>
+        </div>
+        <div class="form-group">
+          <label>Confirm Password</label>
+          <input type="password" id="confirmPassword" placeholder="Re-enter password" required>
+        </div>
+        <div class="form-group">
+          <label>Role</label>
+          <select id="role">
+            <option value="user">User (Student)</option>
+            <option value="admin">Admin</option>
+          </select>
+        </div>
+        <div class="form-group" id="adminCodeGroup" style="display:none">
+          <label>Admin Registration Code</label>
+          <input type="password" id="adminCode" placeholder="Enter admin code (e.g. admin123)">
+        </div>
+        <button type="submit" class="btn btn-primary" id="submitBtn">Create Account</button>
+      </form>
+
+      <div class="auth-footer">
+        Already have an account? <a href="/pages/login.html">Sign In</a>
+      </div>
+    </div>
+  </div>
+
+  <script src="/static/js/auth.js"></script>
+  <script>
+    function togglePw(id) {
+      const inp = document.getElementById(id);
+      const btn = inp.nextElementSibling;
+      if (inp.type === 'password') { inp.type = 'text'; btn.textContent = 'Hide'; }
+      else { inp.type = 'password'; btn.textContent = 'Show'; }
+    }
+
+    document.getElementById('role').addEventListener('change', (e) => {
+      const group = document.getElementById('adminCodeGroup');
+      if (e.target.value === 'admin') {
+        group.style.display = 'block';
+        document.getElementById('adminCode').required = true;
+      } else {
+        group.style.display = 'none';
+        document.getElementById('adminCode').required = false;
+        document.getElementById('adminCode').value = '';
+      }
+    });
+
+    let isSubmitting = false;
+    document.getElementById('registerForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      if (isSubmitting) return;
+      isSubmitting = true;
+      
+      const errEl = document.getElementById('errorMsg');
+      const sucEl = document.getElementById('successMsg');
+      errEl.classList.remove('show'); sucEl.classList.remove('show');
+
+      const data = {
+        fullname: document.getElementById('fullname').value.trim(),
+        email: document.getElementById('email').value.trim(),
+        username: document.getElementById('username').value.trim(),
+        password: document.getElementById('password').value,
+        confirmPassword: document.getElementById('confirmPassword').value,
+        role: document.getElementById('role').value
+      };
+
+      if (data.role === 'admin') {
+        data.adminCode = document.getElementById('adminCode').value.trim();
+      }
+
+      if (!data.fullname || !data.email || !data.username || !data.password) {
+        errEl.textContent = 'All fields are required'; errEl.classList.add('show'); return;
+      }
+      if (data.password.length < 6) {
+        errEl.textContent = 'Password must be at least 6 characters'; errEl.classList.add('show'); return;
+      }
+      if (data.password !== data.confirmPassword) {
+        errEl.textContent = 'Passwords do not match'; errEl.classList.add('show'); return;
+      }
+
+      const btn = document.getElementById('submitBtn');
+      btn.textContent = 'Creating...'; btn.disabled = true;
+
+      try {
+        const res = await fetch('/api/register', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(data)
+        });
+        const result = await res.json();
+        if (result.error) { errEl.textContent = result.error; errEl.classList.add('show'); btn.textContent = 'Create Account'; btn.disabled = false; isSubmitting = false; return; }
+
+        Auth.save(result.session, result.user);
+        sucEl.textContent = 'Account created! Redirecting...'; sucEl.classList.add('show');
+        setTimeout(() => {
+          window.location.href = result.user.role === 'admin' ? '/admin-dashboard' : '/dashboard';
+        }, 1000);
+      } catch (err) {
+        errEl.textContent = 'Server error. Please try again.'; errEl.classList.add('show');
+        btn.textContent = 'Create Account'; btn.disabled = false;
+        isSubmitting = false;
+      }
+    });
+  </script>
+</body>
+
+</html>

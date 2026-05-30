@@ -1,0 +1,405 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Dashboard - Intelligent Exam Proctoring</title>
+  <link rel="stylesheet" href="/static/css/style.css">
+</head>
+<body>
+  <div class="bg-animated"></div>
+  <button class="menu-toggle" onclick="document.querySelector('.sidebar').classList.toggle('open')">☰</button>
+
+  <div class="dashboard">
+    <!-- Sidebar -->
+    <aside class="sidebar">
+      <div class="sidebar-logo">🛡️ ProctorLogic</div>
+      <div class="sidebar-subtitle">Exam Monitoring Platform</div>
+
+      <div class="nav-section">
+        <div class="nav-section-title">Main</div>
+        <a class="nav-link active" onclick="showSection('overview')"><span class="icon">📊</span>Overview</a>
+        <a class="nav-link" onclick="showSection('exams')"><span class="icon">📝</span>My Exams</a>
+        <a class="nav-link" onclick="showSection('traces')"><span class="icon">🧠</span>Reasoning Traces</a>
+        <a class="nav-link" onclick="showSection('history')"><span class="icon">📋</span>History</a>
+      </div>
+      <div class="nav-section">
+        <div class="nav-section-title">Account</div>
+        <a class="nav-link" href="/profile"><span class="icon">👤</span>Profile</a>
+        <a class="nav-link" onclick="Auth.logout()"><span class="icon">🚪</span>Logout</a>
+      </div>
+
+      <div class="sidebar-footer">
+        <div style="display:flex;align-items:center;gap:10px">
+          <div class="user-badge" style="padding:6px 10px;border:none;background:none">
+            <div class="avatar" id="sidebarAvatar">U</div>
+            <div>
+              <div class="name" id="sidebarName">User</div>
+              <div style="font-size:0.7rem;color:var(--text-muted)">Student</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </aside>
+
+    <!-- Main Content -->
+    <main class="main-content">
+      <div class="topbar">
+        <h2 id="pageTitle">Dashboard</h2>
+        <div class="topbar-right">
+          <div class="user-badge">
+            <div class="avatar" id="topAvatar">U</div>
+            <div class="name" id="topName">User</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Overview Section -->
+      <section id="sec-overview">
+        <div class="panel" style="background:linear-gradient(135deg,rgba(99,102,241,0.1),rgba(139,92,246,0.05));margin-bottom:24px">
+          <h3 style="font-size:1.2rem;margin-bottom:6px" id="welcomeMsg">Welcome back!</h3>
+          <p style="color:var(--text-secondary);font-size:0.9rem">Your exam monitoring dashboard is ready. Stay focused and do your best!</p>
+        </div>
+
+        <div class="stats-grid">
+          <div class="stat-card">
+            <div class="stat-icon purple">📝</div>
+            <div class="stat-value" id="examsTaken">0</div>
+            <div class="stat-label">Exams Taken</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-icon green">✅</div>
+            <div class="stat-value" id="activeExams">0</div>
+            <div class="stat-label">Available Exams</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-icon yellow">⚠️</div>
+            <div class="stat-value" id="alertCount">0</div>
+            <div class="stat-label">Alerts</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-icon red">🎯</div>
+            <div class="stat-value" id="suspScore">0</div>
+            <div class="stat-label">Suspicion Score</div>
+          </div>
+        </div>
+
+        <div class="content-grid">
+          <!-- Suspicion Meter -->
+          <div class="panel">
+            <div class="panel-header"><h3>Suspicion Score</h3><span class="badge badge-active" id="meterBadge">Safe</span></div>
+            <div class="meter-container">
+              <div class="meter-ring">
+                <svg viewBox="0 0 120 120">
+                  <circle class="bg" cx="60" cy="60" r="52"/>
+                  <circle class="fill" id="meterFill" cx="60" cy="60" r="52" stroke-dasharray="326.7" stroke-dashoffset="326.7"/>
+                </svg>
+                <div class="meter-value">
+                  <div class="number" id="meterNumber">0</div>
+                  <div class="label">/ 100</div>
+                </div>
+              </div>
+              <div class="meter-status safe" id="meterStatus">All Clear</div>
+            </div>
+          </div>
+
+          <!-- Activity Timeline -->
+          <div class="panel">
+            <div class="panel-header"><h3>Activity Timeline</h3><span class="badge badge-live">Live</span></div>
+            <div class="timeline" id="timeline">
+              <div class="timeline-item">
+                <div class="timeline-dot success"></div>
+                <div class="timeline-content">
+                  <div class="event">Session Started</div>
+                  <div class="time">Just now</div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Notifications -->
+        <div class="panel">
+          <div class="panel-header"><h3>📢 Notifications</h3></div>
+          <div id="notifications" style="color:var(--text-secondary);font-size:0.9rem">No new notifications</div>
+        </div>
+      </section>
+
+      <!-- Exams Section -->
+      <section id="sec-exams" style="display:none">
+        <div class="panel">
+          <div class="panel-header"><h3>Available Exams</h3></div>
+          <div id="examList">Loading exams...</div>
+        </div>
+      </section>
+
+      <!-- Traces Section -->
+      <section id="sec-traces" style="display:none">
+        <div class="panel">
+          <div class="panel-header"><h3>🧠 Reasoning Traces</h3><span class="badge badge-live">Live</span></div>
+          <p style="color:var(--text-secondary);font-size:0.85rem;margin-bottom:16px">Explainable AI reasoning for all detected events during your exam sessions.</p>
+          <div id="traceList"><p style="color:var(--text-muted)">No reasoning traces yet. Start an exam to see activity analysis.</p></div>
+        </div>
+      </section>
+
+      <!-- History Section -->
+      <section id="sec-history" style="display:none">
+        <div class="panel">
+          <div class="panel-header"><h3>Exam History</h3></div>
+          <div id="historyList"><p style="color:var(--text-muted)">No exam history found.</p></div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- Exam Modal -->
+  <div class="exam-modal" id="examModal">
+    <div class="exam-topbar">
+      <h3 id="examTitle">Exam</h3>
+      <div style="display:flex;align-items:center;gap:20px">
+        <div class="exam-timer" id="examTimerDisplay">60:00</div>
+        <button class="btn btn-danger btn-sm" onclick="submitExam()">Submit Exam</button>
+      </div>
+    </div>
+    <div class="exam-body" id="examBody"></div>
+  </div>
+
+  <script src="/static/js/auth.js"></script>
+  <script src="/static/js/proctor.js"></script>
+  <script>
+    const user = Auth.getUser();
+    if (!user) { window.location.href = '/login'; }
+    if (user && user.role === 'admin') { window.location.href = '/admin-dashboard'; }
+
+    // Populate UI
+    const initials = (user.fullname || 'U').split(' ').map(w => w[0]).join('').toUpperCase();
+    document.getElementById('sidebarAvatar').textContent = initials;
+    document.getElementById('topAvatar').textContent = initials;
+    document.getElementById('sidebarName').textContent = user.fullname || '';
+    document.getElementById('topName').textContent = user.fullname || '';
+    document.getElementById('welcomeMsg').textContent = `Welcome back, ${user.fullname.split(' ')[0]}!`;
+    document.getElementById('examsTaken').textContent = user.examsTaken || 0;
+    document.getElementById('suspScore').textContent = user.suspicionScore || 0;
+
+    let proctor = null;
+    let currentExam = null;
+    let examTimer = null;
+    let examTimeLeft = 0;
+
+    // Section navigation
+    function showSection(name) {
+      document.querySelectorAll('[id^="sec-"]').forEach(s => s.style.display = 'none');
+      document.getElementById('sec-' + name).style.display = 'block';
+      document.querySelectorAll('.nav-link').forEach(l => l.classList.remove('active'));
+      event.target.closest('.nav-link').classList.add('active');
+      const titles = { overview: 'Dashboard', exams: 'My Exams', traces: 'Reasoning Traces', history: 'Exam History' };
+      document.getElementById('pageTitle').textContent = titles[name] || 'Dashboard';
+    }
+
+    // Update suspicion meter
+    function updateMeter(score) {
+      score = Math.min(100, Math.max(0, score));
+      const circ = 326.7;
+      const offset = circ - (score / 100) * circ;
+      const fill = document.getElementById('meterFill');
+      fill.style.strokeDashoffset = offset;
+      document.getElementById('meterNumber').textContent = score;
+      document.getElementById('suspScore').textContent = score;
+      if (score < 30) {
+        fill.style.stroke = '#10b981';
+        document.getElementById('meterStatus').className = 'meter-status safe';
+        document.getElementById('meterStatus').textContent = 'All Clear';
+        document.getElementById('meterBadge').textContent = 'Safe';
+        document.getElementById('meterBadge').className = 'badge badge-active';
+      } else if (score < 60) {
+        fill.style.stroke = '#f59e0b';
+        document.getElementById('meterStatus').className = 'meter-status warning';
+        document.getElementById('meterStatus').textContent = 'Warning';
+        document.getElementById('meterBadge').textContent = 'Warning';
+        document.getElementById('meterBadge').className = 'badge badge-live';
+      } else {
+        fill.style.stroke = '#ef4444';
+        document.getElementById('meterStatus').className = 'meter-status danger';
+        document.getElementById('meterStatus').textContent = 'High Risk';
+        document.getElementById('meterBadge').textContent = 'Flagged';
+        document.getElementById('meterBadge').className = 'badge badge-live';
+      }
+    }
+
+    // Add timeline event
+    function addTimeline(event, level) {
+      const tl = document.getElementById('timeline');
+      const item = document.createElement('div');
+      item.className = 'timeline-item';
+      item.innerHTML = `<div class="timeline-dot ${level}"></div><div class="timeline-content"><div class="event">${event}</div><div class="time">${new Date().toLocaleTimeString()}</div></div>`;
+      tl.prepend(item);
+    }
+
+    // Render traces
+    function renderTraces(traces) {
+      const el = document.getElementById('traceList');
+      if (!traces.length) return;
+      el.innerHTML = traces.map(t => {
+        const lvl = t.scoreDelta >= 10 ? 'high' : t.scoreDelta >= 5 ? 'medium' : 'low';
+        return `<div class="trace-card"><div class="trace-header"><span class="trace-event">${t.event}</span><span class="trace-score ${lvl}">+${t.scoreDelta}</span></div><div class="trace-reason">${t.reason}</div><div style="font-size:0.72rem;color:var(--text-muted);margin-top:6px">${new Date(t.timestamp).toLocaleString()} • Total Score: ${t.totalScore}</div></div>`;
+      }).reverse().join('');
+    }
+
+    // Load exams
+    async function loadExams() {
+      try {
+        const [examsRes, reportsRes] = await Promise.all([
+          fetch('/api/exams', {headers: {'X-Session-ID': Auth.getSession()}}),
+          fetch('/api/reports', {headers: {'X-Session-ID': Auth.getSession()}})
+        ]);
+        const exams = await examsRes.json();
+        const reports = await reportsRes.json();
+        const attemptedExamIds = new Set(reports.filter(r => r.username === user.username).map(r => r.examId));
+
+        document.getElementById('activeExams').textContent = exams.filter(e => e.status === 'active').length;
+        document.getElementById('examList').innerHTML = exams.map(e => {
+          const isAttempted = attemptedExamIds.has(e.id);
+          return `
+          <div class="exam-card">
+            <div class="exam-info">
+              <h4>${escapeHTML(String(e.title))}</h4>
+              <p>${escapeHTML(String(e.subject))} • ${e.questions.length} Questions • ${Math.floor(e.duration/60)} min</p>
+            </div>
+            ${isAttempted ? 
+              `<button class="btn btn-primary btn-sm" disabled style="opacity:0.5;cursor:not-allowed">Attempted</button>` :
+              `<button class="btn btn-primary btn-sm" onclick="startExam('${e.id}')">Start Exam</button>`
+            }
+          </div>`;
+        }).join('');
+      } catch { document.getElementById('examList').innerHTML = '<p style="color:var(--text-muted)">Failed to load exams.</p>'; }
+    }
+
+    // Start exam
+    async function startExam(examId) {
+      // Double check if the exam has already been attempted to prevent bypasses
+      try {
+        const repsRes = await fetch('/api/reports', {headers: {'X-Session-ID': Auth.getSession()}});
+        const reports = await repsRes.json();
+        const alreadyAttempted = reports.some(r => r.username === user.username && r.examId === examId);
+        if (alreadyAttempted) {
+          showToast('You have already attempted this exam!', 'warning');
+          loadExams();
+          return;
+        }
+      } catch (err) {}
+
+      const res = await fetch('/api/exams', {headers: {'X-Session-ID': Auth.getSession()}});
+      const exams = await res.json();
+      currentExam = exams.find(e => e.id === examId);
+      if (!currentExam) return;
+
+      document.getElementById('examTitle').textContent = currentExam.title;
+      document.getElementById('examBody').innerHTML = currentExam.questions.map((q, i) => `
+        <div class="question-card">
+          <h4>Q${i + 1}. ${escapeHTML(String(q.text))}</h4>
+          ${q.options.map((o, oi) => `
+            <div class="option" onclick="selectOption(this, ${q.id}, ${oi})">
+              <input type="radio" name="q${q.id}" value="${oi}">
+              <span>${escapeHTML(String(o))}</span>
+            </div>`).join('')}
+        </div>`).join('');
+
+      document.getElementById('examModal').classList.add('active');
+      examTimeLeft = currentExam.duration;
+      updateTimerDisplay();
+      examTimer = setInterval(() => {
+        examTimeLeft--;
+        updateTimerDisplay();
+        if (examTimeLeft <= 0) submitExam();
+      }, 1000);
+
+      proctor = new ProctoringEngine(user.username);
+      proctor.onUpdate = (score, traces) => {
+        updateMeter(score);
+        renderTraces(traces);
+        addTimeline(traces[traces.length - 1].event, traces[traces.length - 1].level);
+      };
+      proctor.start();
+      proctor.enterFullscreen();
+      addTimeline('Exam Started: ' + currentExam.title, 'success');
+      document.getElementById('alertCount').textContent = '0';
+    }
+
+    function selectOption(el, qId, optIdx) {
+      el.closest('.question-card').querySelectorAll('.option').forEach(o => o.classList.remove('selected'));
+      el.classList.add('selected');
+      el.querySelector('input').checked = true;
+    }
+
+    function updateTimerDisplay() {
+      const m = Math.floor(examTimeLeft / 60);
+      const s = examTimeLeft % 60;
+      document.getElementById('examTimerDisplay').textContent = `${String(m).padStart(2,'0')}:${String(s).padStart(2,'0')}`;
+      if (examTimeLeft < 60) document.getElementById('examTimerDisplay').style.color = 'var(--danger)';
+    }
+
+    async function submitExam() {
+      clearInterval(examTimer);
+      if (proctor) proctor.stop();
+
+      const answers = {};
+      currentExam.questions.forEach(q => {
+        const sel = document.querySelector(`input[name="q${q.id}"]:checked`);
+        if (sel) {
+          answers[q.id] = parseInt(sel.value);
+        }
+      });
+
+      const response = await fetch('/api/submit-exam', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', 'X-Session-ID': Auth.getSession() },
+        body: JSON.stringify({
+          username: user.username,
+          examId: currentExam.id,
+          answers,
+          score: 0,
+          suspicionScore: proctor ? proctor.getScore() : 0,
+          traces: proctor ? proctor.getTraces() : []
+        })
+      });
+      const resData = await response.json();
+      const finalScore = resData.success && resData.report ? resData.report.score : 0;
+
+      if (document.fullscreenElement) document.exitFullscreen();
+      document.getElementById('examModal').classList.remove('active');
+      addTimeline('Exam Submitted: ' + currentExam.title, 'success');
+      showToast(`Exam submitted! Score: ${finalScore}%`, 'success');
+      loadHistory();
+      loadExams(); // Immediately reload exams list to disable this completed exam!
+      user.examsTaken = (user.examsTaken || 0) + 1;
+      document.getElementById('examsTaken').textContent = user.examsTaken;
+    }
+
+    // Load history
+    async function loadHistory() {
+      try {
+        const res = await fetch('/api/reports', {headers: {'X-Session-ID': Auth.getSession()}});
+        const reports = (await res.json()).filter(r => r.username === user.username);
+        if (!reports.length) return;
+        document.getElementById('historyList').innerHTML = `<table class="data-table"><thead><tr><th>Exam</th><th>Score</th><th>Suspicion</th><th>Date</th></tr></thead><tbody>${reports.map(r => `<tr><td>${escapeHTML(String(r.examId))}</td><td>${r.score}%</td><td>${r.suspicionScore}</td><td>${new Date(r.submittedAt).toLocaleDateString()}</td></tr>`).join('')}</tbody></table>`;
+      } catch {}
+    }
+
+    // Load announcements
+    async function loadNotifications() {
+      try {
+        const res = await fetch('/api/logs', {headers: {'X-Session-ID': Auth.getSession()}});
+        const logs = (await res.json()).filter(l => l.type === 'announcement');
+        if (logs.length) {
+          document.getElementById('notifications').innerHTML = logs.slice(-5).reverse().map(l => `<div style="padding:8px 0;border-bottom:1px solid var(--border-glass)"><strong>📢</strong> ${escapeHTML(String(l.reason))} <span style="font-size:0.75rem;color:var(--text-muted)">${new Date(l.timestamp).toLocaleString()}</span></div>`).join('');
+        }
+      } catch {}
+    }
+
+    updateMeter(user.suspicionScore || 0);
+    loadExams();
+    loadHistory();
+    loadNotifications();
+  </script>
+</body>
+</html>
